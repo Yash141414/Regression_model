@@ -1,0 +1,10 @@
+pandas>=2.2,<3
+numpy>=1.26,<3
+scipy>=1.13
+statsmodels>=0.14
+scikit-learn>=1.5
+yfinance>=0.2.50
+PyYAML>=6.0
+matplotlib>=3.8
+requests>=2.31
+pytest>=8,<9

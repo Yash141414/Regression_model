@@ -1,0 +1,71 @@
+# ---------------------------------------------------------------------------
+# Nifty 50 options regression project: central configuration
+# ---------------------------------------------------------------------------
+
+paths:
+  raw: data/raw
+  bhav: data/raw/bhav          # one filtered CSV per trading day
+  processed: data/processed
+  reports: reports
+  paper_trades: paper_trades.csv
+  events: data/events.csv      # hand-maintained event calendar (see README)
+
+dates:
+  index_start: "2012-01-01"    # index + VIX history used for the HAR model
+  chain_start: "2019-03-01"    # weekly Nifty options exist from Feb-2019
+
+tickers:
+  nifty: "^NSEI"
+  vix: "^INDIAVIX"
+  spx: "^GSPC"
+  usdinr: "INR=X"
+  brent: "BZ=F"
+
+bhavcopy:
+  keep_expiries: 4             # nearest N expiries kept per day
+  strike_band: 0.20            # keep strikes within +/-20% of the forward
+  sleep_sec: 0.35              # politeness delay between NSE requests
+
+model:
+  horizon: 5                   # forecast horizon in trading days
+  min_train: 750               # first walk-forward fit needs this many rows
+  refit_every: 5               # refit cadence (trading days)
+  ridge_alpha: 1.0
+  hac_lags: 5                  # Newey-West lags (>= horizon - 1)
+
+options:
+  risk_free: 0.065             # annual, continuous (approx. Indian T-bill)
+  strike_step: 50              # Nifty strike grid
+  min_dte_days: 3              # ignore expiries closer than this (calendar)
+
+strategy:
+  edge_short: 0.15             # IV / RV_hat - 1 above this -> sell premium
+  edge_long: -0.15             # below this -> buy straddle
+  short_k: 1.0                 # short strikes at +/- k * sigma_hat move
+  wing_k: 2.0                  # long wings at +/- wing_k * sigma_hat move
+  tilt_prob: 0.60              # direction model confidence to tilt
+  use_tilt: false              # off: Model B showed no out-of-sample edge (see reports)
+  stop_mult: 2.0               # exit short premium when loss >= stop_mult * credit
+  skip_event_weeks: true
+
+risk:
+  capital: 1000000             # INR
+  risk_per_trade: 0.02         # target max loss of a structure, fraction of capital
+  max_risk_per_trade: 0.05     # hard cap: skip the trade if even 1 lot risks more
+  max_lots: 20
+
+contract:
+  lot_size: 65                 # CURRENT Nifty lot size; verify on NSE before trading.
+                               # Backtest rupees use this for all history (P&L is
+                               # also reported in index points per unit).
+
+costs:                         # verify against your broker's current charges
+  brokerage_per_order: 20.0    # INR, flat
+  stt_sell_pct: 0.001          # 0.1% of premium on sell side
+  stt_exercise_pct: 0.00125    # on intrinsic value of ITM long options at expiry
+  exchange_pct: 0.0003503      # NSE transaction charge on premium
+  sebi_pct: 0.000001
+  stamp_buy_pct: 0.00003
+  gst_pct: 0.18                # on brokerage + exchange + SEBI
+  slippage_pts: 0.5            # per leg, per side (minimum)
+  slippage_pct: 0.01           # per leg, per side, as fraction of premium (max of the two)

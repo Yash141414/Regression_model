@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project data (large, re-downloadable)
+data/raw/
+data/processed/
